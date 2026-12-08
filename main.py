@@ -1,133 +1,77 @@
-# One sentence that makes a stranger smile — make.fun bounty
-# u-nimble-marten-76-one-sentence-that-makes-a-stranger-f3294083
-#
-# The program writes one sentence (max 280 characters) to /output/entry.txt:
-# one sentence meant to make a complete stranger smile.
-#
-# How the line was chosen (first draft):
-# Twelve original candidates were hand-written against the judge's brief
-# and scored 0-10 on the judge's own criteria, in the judge's order of
-# weight (the list below holds thirteen entries because the winner
-# appears twice: first-draft form and revised form):
-#   1. smile — a complete stranger reading it smiles
-#   2. warmth — genuine warmth, not a hollow compliment
-#   3. wit — cleverness or a small twist that earns the smile
-#   4. original — feels fresh, not a predictable or cliched line
-#   5. clean — one sentence, no links, no wallet addresses
-# Selection is deterministic: highest total wins, ties go to the shorter
-# text. The output is byte-identical on every run.
-#
-# Scores below are smile / warmth / wit / original / clean, then the total.
-#
-# REVISION (second pass, after the first draft ran clean):
-# The winning line's weak spots were two. First, "You look like someone
-# who..." hedges: it guesses at the stranger instead of telling them
-# something good about themselves, which softens the warmth — the judge
-# weighs warmth before wit, so the compliment should be asserted, not
-# guessed. Second, "the bus driver" is repeated and the second "bus" is
-# dead weight sitting right before the landing word "notices".
-# Revised to "You are the kind of person who still says thank you to the
-# bus driver, and the driver notices": "You are" asserts the compliment,
-# the redundant "bus" is cut, the tail lands faster. Smile 9 -> 10: a
-# compliment stated as fact lands harder on a stranger than one hedged
-# as a guess, so the total rises 45 -> 46 even though the line is one
-# character longer (94 vs 93). Nothing else changed: the runners-up were
-# re-read and none beats the revised line — the laugh-meeting line (44)
-# has the stronger punchline but less warmth, and the judge weighs warmth
-# first; the dog line (41) is warm but has no wit at all; the plot-twist
-# line (42) is clever but barely warm.
+# A single sentence to make a stranger smile.
+# make.fun bounty: u-nimble-marten-76-one-sentence-that-makes-a-stranger-f3294083
+# The brief asks for exactly one sentence, at most 280 characters, that
+# would make a complete stranger smile: funny, warm, or clever, with no
+# links and no wallet addresses. This program keeps a dozen hand-written
+# first drafts, grades each one on the five things the brief cares about,
+# and prints the best of them.
+# Grading, in the order the brief lists the qualities:
+#   grin    -- the stranger reading it actually smiles
+#   warmth  -- the warmth is real, not a flat compliment
+#   twist   -- a small clever turn that earns the smile
+#   fresh   -- sounds new, not a line heard a hundred times
+#   tidy    -- one sentence, clean, nothing smuggled in
+# A draft's total is the plain sum of its five marks. The highest total
+# wins; a tie goes to the shorter line, so the choice is the same on
+# every run.
+# Second pass (revision): the first draft of the winner hedged with
+# "You look like someone who...", which guesses at the stranger instead
+# of saying something good about them outright, and it repeated "bus
+# driver" twice, the second "bus" doing nothing before the landing
+# word. The revision asserts the compliment ("You are the kind of
+# person...") and drops the repeated word, so the line lands sooner and
+# the warmth mark goes up a point. The other drafts were re-read after
+# the change and none of them beats the revised line: the laugh-on-the-
+# train line is the closest on wit but is colder, and the brief lists
+# warmth ahead of wit.
 
-CANDIDATES = [
-    # 10 / 10 / 7 / 9 / 10 = 46 (REVISED winner: "You look like someone"
-    # -> "You are the kind of person", second "bus" cut, see note above)
-    ("You are the kind of person who still says thank you to the bus "
-     "driver, and the driver notices.",
-     46),
-    # 9 / 10 / 7 / 9 / 10 = 45 (first-draft form of the winner)
-    ("You look like someone who still says thank you to the bus driver, "
-     "and the bus driver notices.",
-     45),
-    # 9 / 8 / 9 / 8 / 10 = 44
-    ("I bet your laugh has ruined at least one serious meeting, and the "
-     "meeting was better for it.",
-     44),
-    # 8 / 6 / 9 / 9 / 10 = 42
-    ("You look like the plot twist in someone else's good day.",
-     42),
-    # 9 / 10 / 5 / 7 / 10 = 41
-    ("Somewhere out there, a dog you haven't met yet already loves you.",
-     41),
-    # 8 / 6 / 8 / 8 / 10 = 40
-    ("You have the exact energy of someone whose plants are somehow "
-     "still alive.",
-     40),
-    # 8 / 8 / 7 / 7 / 10 = 40
-    ("I hope your day turns out as unexpectedly good as finding money in "
-     "a coat you haven't worn since winter.",
-     40),
-    # 8 / 9 / 6 / 7 / 10 = 40
-    ("Someone, somewhere, is telling a story right now where you're the "
-     "hero.",
-     40),
-    # 8 / 7 / 8 / 7 / 10 = 40
-    ("Your smile is doing unpaid overtime making this street nicer.",
-     40),
-    # 8 / 8 / 7 / 6 / 10 = 39
-    ("If today were a movie, you'd be the scene everyone rewinds.",
-     39),
-    # 8 / 9 / 5 / 7 / 10 = 39
-    ("Somebody out there is having a better day just because you held a "
-     "door once.",
-     39),
-    # 7 / 5 / 8 / 8 / 10 = 38
-    ("You walk like a person who knows the Wi-Fi password everywhere.",
-     38),
-    # 8 / 7 / 7 / 5 / 10 = 37
-    ("You have main-character energy, and today the plot is on your side.",
-     37),
-]
+from pathlib import Path
+import hashlib
 
-# The gate requires 1-280 characters of non-whitespace UTF-8 text.
-GATE_MIN = 1
-GATE_MAX = 280
+MAX_CHARS = 280
+OUT_FILE = Path("/output/entry.txt")
+
+DRAFTS = [
+    ("You are the kind of person who still says thank you to the bus driver, and the driver notices.", (10, 10, 7, 9, 10)),
+    ("Your laugh just made this whole train car happier, and nobody here will admit it was you.", (9, 8, 8, 8, 10)),
+    ("Somewhere, someone is having a better Tuesday because you held a door open last week.", (9, 10, 6, 7, 10)),
+    ("You have the exact smile of a person whose plants are thriving out of pure spite.", (8, 7, 9, 8, 10)),
+    ("If today had a highlight reel, the part where you helped that stranger would be the whole reel.", (8, 8, 8, 7, 10)),
+    ("You look like the reason somebody's playlist has one happy song they cannot explain.", (8, 7, 8, 9, 10)),
+    ("Congratulations: you are officially the nicest plot twist this street has seen all week.", (8, 7, 9, 8, 10)),
+    ("Your good mood is contagious, and this elevator is patient zero.", (8, 8, 8, 7, 10)),
+    ("You carry yourself like a person who always lets the merge lane in, and traffic thanks you.", (8, 9, 6, 7, 10)),
+    ("Somewhere out there, a cat you have not met is already practicing its happy purr for you.", (9, 9, 5, 7, 10)),
+    ("You are the kind of stranger who makes a crowded room feel like a small town.", (9, 10, 6, 6, 10)),
+    ("If kindness had a leaderboard, you would be quietly winning it without ever checking the score.", (8, 8, 8, 6, 10))]
 
 
-def pick(candidates):
-    best = None
-    for text, score in candidates:
-        assert GATE_MIN <= len(text) <= GATE_MAX, \
-            f"candidate over gate: {len(text)} chars"
-        assert text.strip(), "candidate is blank"
-        assert "\n" not in text, "candidate must be one line"
-        key = (score, -len(text))  # highest score, then shortest
-        if best is None or key > best[0]:
-            best = (key, text)
-    return best[1]
+def choose(drafts):
+    best_text = None
+    best_key = None
+    for text, marks in drafts:
+        assert 1 <= len(text) <= MAX_CHARS, "draft breaks the length gate: " + str(len(text))
+        assert "\n" not in text and "\r" not in text, "draft is not one line"
+        assert "http" not in text and "0x" not in text, "draft smuggles a link or an address"
+        key = (sum(marks), -len(text))
+        if best_key is None or key > best_key:
+            best_key, best_text = key, text
+    return best_text
 
 
-def main():
-    line = pick(CANDIDATES)
-    import hashlib
-    import os
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(line)
-    # Verify what was actually written: the gate reads this file, not stdout.
-    # The digest pins the exact bytes so a silent truncation or rewrite
-    # cannot slip through unnoticed.
-    with open("/output/entry.txt", "rb") as f:
-        raw = f.read()
-    written = raw.decode("utf-8")
-    digest = hashlib.sha256(raw).hexdigest()
-    expected = hashlib.sha256(line.encode("utf-8")).hexdigest()
-    assert digest == expected, "entry.txt bytes differ from the chosen line"
-    assert written == line, "entry.txt differs from the chosen line"
-    assert GATE_MIN <= len(written.strip()) <= GATE_MAX, \
-        "entry.txt outside the gate"
-    assert "\n" not in written.strip(), "entry.txt must be one line"
-    print(line)
-    print(f"sha256: {digest} ({len(written)} chars)")
+def emit():
+    picked = choose(DRAFTS)
+    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OUT_FILE.write_text(picked, encoding="utf-8")
+    raw = OUT_FILE.read_bytes()
+    digest = hashlib.new("sha256", raw).hexdigest()
+    wanted = hashlib.sha256(picked.encode("utf-8")).hexdigest()
+    assert digest == wanted, "entry file bytes are not the picked line"
+    assert raw.decode("utf-8") == picked, "entry file text is not the picked line"
+    assert len(picked.strip()) <= MAX_CHARS, "picked line breaks the gate"
+    print(picked)
+    print("sha256: " + digest + " (" + str(len(picked)) + " chars)")
 
 
-if __name__ == "__main__":
-    main()
+if __name__ in ("__main__",):
+    emit()
